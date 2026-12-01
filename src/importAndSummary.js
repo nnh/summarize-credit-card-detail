@@ -238,13 +238,18 @@ function processCsvFiles_(folderId, sheetName, targetFileNames) {
 
 /**
  * フィールドが数値として扱えるかを判定する。
- * 半角空白を除去した上で、空でなく数値に変換できる場合に true を返す。
+ * 全角数字を半角化し、空白（半角・全角）を除去した上で、
+ * 空でなく数値に変換できる場合に true を返す。
+ * （支払区分・回数などが全角「１」で出力されるケースに対応）
  * @param {*} value - 判定対象の値
  * @returns {boolean} 数値とみなせるなら true
  * @private
  */
 function isNumericField_(value) {
-  const v = String(value).replace(/ /g, '').trim();
+  const v = String(value)
+    .replace(/[０-９]/g, s => String.fromCharCode(s.charCodeAt(0) - 0xfee0)) // 全角数字→半角
+    .replace(/[\s　]/g, '') // 空白（半角・全角）を除去
+    .trim();
   return v !== '' && !isNaN(v);
 }
 
